@@ -1,0 +1,17 @@
+{
+    "name": "antoni/recepten-site",
+    "description": "Recepten site waar mensen makkelijke recepten kunnen opzoeken, toevoegen en bewerken.",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Antoni\\ReceptenSite\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "AntoniBayens",
+            "email": "56294701+AntoniBayens@users.noreply.github.com"
+        }
+    ],
+    "require": {}
+}
