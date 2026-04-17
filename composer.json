@@ -1,10 +1,10 @@
 {
-    "name": "antoni/recepten-site",
+    "name": "antoni/makkelijke-recepten",
     "description": "Recepten site waar mensen makkelijke recepten kunnen opzoeken, toevoegen en bewerken.",
     "license": "MIT",
     "autoload": {
         "psr-4": {
-            "Antoni\\ReceptenSite\\": "src/"
+            "Antoni\\MakkelijkeRecepten\\": "src/"
         }
     },
     "authors": [
