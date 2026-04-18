@@ -1,0 +1,39 @@
+<?php
+
+namespace Framework\Kernel;
+
+use Framework\AccessControl\FirewallInterface;
+use Framework\Http\RequestInterface;
+use Framework\Http\Response;
+use Framework\Http\ResponseInterface;
+use Framework\Templating\TemplateEngineInterface;
+
+class FirewallMiddleware implements MiddlewareInterface
+{
+    public function __construct(
+        private FirewallInterface $firewall,
+        private TemplateEngineInterface $templateEngine
+    ) {
+    }
+
+    public function process(RequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
+    {
+        $user = $request->getAttribute('user');
+
+        if (!$this->firewall->accepts($request, $user)) {
+            $content = $this->templateEngine->render('403.php');
+            $html = $this->templateEngine->render(
+                'layout.php',
+                title: '403 - Toegang geweigerd',
+                content: $content
+            );
+
+            return (new Response())
+                ->withStatusCode(403)
+                ->withHeader('Content-Type', 'text/html; charset=UTF-8')
+                ->withBody($html);
+        }
+
+        return $handler->handle($request);
+    }
+}

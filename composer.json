@@ -1,17 +1,20 @@
 {
-    "name": "antoni/makkelijke-recepten",
+    "name": "antoni/lekkere-recepten",
     "description": "Recepten site waar mensen makkelijke recepten kunnen opzoeken, toevoegen en bewerken.",
     "license": "MIT",
     "autoload": {
-        "psr-4": {
-            "Antoni\\MakkelijkeRecepten\\": "src/"
-        }
-    },
+    "psr-4": {
+        "Framework\\": "src/",
+        "App\\": "src/"
+    }
+},
     "authors": [
         {
             "name": "AntoniBayens",
             "email": "56294701+AntoniBayens@users.noreply.github.com"
         }
     ],
-    "require": {}
+    "require": {
+        "psr/container": "^2.0"
+    }
 }
