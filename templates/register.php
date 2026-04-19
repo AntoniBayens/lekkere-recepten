@@ -3,18 +3,18 @@
     <p>Maak een account aan om zelf lekkere recepten toe te voegen.</p>
 </div>
 
-<?php if (!empty($message)): ?>
+<?php if ($message): ?>
     <div class="message">
         <?= htmlspecialchars($message) ?>
     </div>
 <?php endif; ?>
 
 <form method="post" action="/register">
-    <label for="username">Gebruikersnaam</label>
-    <input type="text" id="username" name="username">
+    <label>Gebruikersnaam</label>
+    <input type="text" name="username">
 
-    <label for="password">Wachtwoord</label>
-    <input type="password" id="password" name="password">
+    <label>Wachtwoord</label>
+    <input type="password" name="password">
 
     <button type="submit">Registreren</button>
 </form>

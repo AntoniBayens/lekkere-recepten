@@ -7,17 +7,14 @@ use Framework\Http\RequestInterface;
 use Framework\Http\Response;
 use Framework\Http\ResponseInterface;
 use Framework\Kernel\KernelInterface;
-use Framework\Kernel\MiddlewareInterface;
-use Framework\Kernel\MiddlewareRequestHandler;
 use Framework\Kernel\RequestHandlerInterface;
+use Framework\Kernel\MiddlewareRequestHandler;
 use Framework\Routing\RouterInterface;
 use Framework\Templating\TemplateEngineInterface;
 
+// hoofd kernel van de applicatie
 class AppKernel implements KernelInterface
 {
-    /**
-     * @param array<MiddlewareInterface> $middleware
-     */
     public function __construct(
         private RouterInterface $router,
         private TemplateEngineInterface $templateEngine,
@@ -27,6 +24,7 @@ class AppKernel implements KernelInterface
 
     public function handle(RequestInterface $request): ResponseInterface
     {
+        // laatste stap: controller uitvoeren
         $finalHandler = new class($this->router, $this->templateEngine) implements RequestHandlerInterface {
             public function __construct(
                 private RouterInterface $router,
@@ -55,6 +53,7 @@ class AppKernel implements KernelInterface
             }
         };
 
+        // middleware eerst uitvoeren, daarna pas de controller
         $handler = new MiddlewareRequestHandler($this->middleware, $finalHandler);
 
         return $handler->handle($request);

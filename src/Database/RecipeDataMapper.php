@@ -7,9 +7,7 @@ use Framework\Database\ConnectionInterface;
 use Framework\Database\DataMapperInterface;
 use Framework\Database\NotFoundException;
 
-/**
- * @implements DataMapperInterface<Recipe>
- */
+// data mapper voor recepten
 class RecipeDataMapper implements DataMapperInterface
 {
     public function __construct(
@@ -17,48 +15,58 @@ class RecipeDataMapper implements DataMapperInterface
     ) {
     }
 
+    // één recipe ophalen op basis van id
     public function get(int $id): object
     {
         $rows = $this->connection->query(
-            'SELECT id, title, description FROM recipes WHERE id = ?',
+            'SELECT id, title, description, image_path FROM recipes WHERE id = ?',
             $id
         );
 
         if (!$rows) {
-            throw new NotFoundException("Recipe {$id} not found.");
+            throw new NotFoundException('Recipe niet gevonden.');
         }
 
         return $this->mapRowToRecipe($rows[0]);
     }
 
+    // meerdere recepten ophalen op basis van een query
     public function select(string $query, mixed ...$params): array
     {
         $rows = $this->connection->query($query, ...$params);
 
-        return array_map(fn(array $row) => $this->mapRowToRecipe($row), $rows);
+        return array_map(
+            fn(array $row) => $this->mapRowToRecipe($row),
+            $rows
+        );
     }
 
+    // nieuw recipe opslaan in de database
     public function insert($object): void
     {
         $this->connection->execute(
-            'INSERT INTO recipes (title, description) VALUES (?, ?)',
+            'INSERT INTO recipes (title, description, image_path) VALUES (?, ?, ?)',
             $object->title,
-            $object->description
+            $object->description,
+            $object->imagePath
         );
 
         $object->id = $this->connection->getLastInsertId();
     }
 
+    // een recipe bijwerken
     public function update($object): void
     {
         $this->connection->execute(
-            'UPDATE recipes SET title = ?, description = ? WHERE id = ?',
+            'UPDATE recipes SET title = ?, description = ?, image_path = ? WHERE id = ?',
             $object->title,
             $object->description,
+            $object->imagePath,
             $object->id
         );
     }
 
+    // een recipe verwijderen
     public function delete($object): void
     {
         $this->connection->execute(
@@ -67,12 +75,14 @@ class RecipeDataMapper implements DataMapperInterface
         );
     }
 
+    // database rij omzetten naar Recipe object
     private function mapRowToRecipe(array $row): Recipe
     {
         return new Recipe(
             (int) $row['id'],
             $row['title'],
-            $row['description']
+            $row['description'],
+            $row['image_path'] ?? null
         );
     }
 }

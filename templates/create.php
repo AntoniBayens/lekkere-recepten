@@ -1,20 +1,23 @@
 <div class="card">
     <h1><?= htmlspecialchars($title) ?></h1>
-    <p>Voeg hier een nieuw recept toe aan de website.</p>
+    <p>Voeg een nieuw recept toe.</p>
 </div>
 
-<?php if (!empty($message)): ?>
+<?php if ($message): ?>
     <div class="message">
         <?= htmlspecialchars($message) ?>
     </div>
 <?php endif; ?>
 
-<form method="post" action="/create">
-    <label for="title">Receptnaam</label>
-    <input type="text" id="title" name="title">
+<form method="post" action="/create" enctype="multipart/form-data">
+    <label>Receptnaam</label>
+    <input type="text" name="title">
 
-    <label for="description">Ingrediënten en bereidingswijze</label>
-    <textarea id="description" name="description"></textarea>
+    <label>Ingrediënten en bereidingswijze</label>
+    <textarea name="description"></textarea>
+
+    <label>Afbeelding</label>
+    <input type="file" name="image" accept="image/*">
 
     <button type="submit">Opslaan</button>
 </form>

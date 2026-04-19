@@ -2,10 +2,9 @@
 
 namespace Framework\AccessControl;
 
-/**
- * A service which can find users by their username.
- */
+// interface voor het ophalen van gebruikers
 interface UserProviderInterface
 {
+    // ophalen van een gebruiker op basis van de gebruikersnaam
     public function get(string $username): UserInterface;
 }

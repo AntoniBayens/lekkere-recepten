@@ -8,6 +8,7 @@ use Framework\Http\SessionInterface;
 use Framework\Kernel\AbstractKernel;
 use Framework\Templating\TemplateEngineInterface;
 
+// controller voor de logoutpagina
 class LogoutKernel extends AbstractKernel
 {
     public function __construct(
@@ -19,11 +20,17 @@ class LogoutKernel extends AbstractKernel
 
     public function handle(RequestInterface $request): ResponseInterface
     {
+        // sessie verwijderen (uitloggen)
         $this->session->destroy();
 
-        return $this->renderPage('logout.php', [
-            'title' => 'Uitloggen',
-            'message' => 'Je bent uitgelogd.',
-        ], 'Uitloggen');
+        // pagina renderen
+        return $this->renderPage(
+            'logout.php',
+            [
+                'title' => 'Uitloggen',
+                'message' => 'Je bent uitgelogd.',
+            ],
+            'Uitloggen'
+        );
     }
 }

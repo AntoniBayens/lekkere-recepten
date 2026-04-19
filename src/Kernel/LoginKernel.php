@@ -2,12 +2,12 @@
 
 namespace App\Kernel;
 
-use Framework\AccessControl\UserInterface;
 use Framework\Http\RequestInterface;
 use Framework\Http\ResponseInterface;
 use Framework\Kernel\AbstractKernel;
 use Framework\Templating\TemplateEngineInterface;
 
+// controller voor de loginpagina
 class LoginKernel extends AbstractKernel
 {
     public function __construct(TemplateEngineInterface $templateEngine)
@@ -19,10 +19,13 @@ class LoginKernel extends AbstractKernel
     {
         $message = '';
 
-        /** @var UserInterface $user */
+        // gebruiker ophalen
         $user = $request->getAttribute('user');
 
+        // formulier verwerken
         if ($request->getMethod() === 'POST') {
+
+            // checken of inloggen gelukt is
             if (!$user->isAnonymous()) {
                 $message = 'Succesvol ingelogd als ' . $user->getUsername();
             } else {
@@ -30,9 +33,14 @@ class LoginKernel extends AbstractKernel
             }
         }
 
-        return $this->renderPage('login.php', [
-            'title' => 'Inloggen',
-            'message' => $message,
-        ], 'Inloggen');
+        // pagina renderen
+        return $this->renderPage(
+            'login.php',
+            [
+                'title' => 'Inloggen',
+                'message' => $message,
+            ],
+            'Inloggen'
+        );
     }
 }

@@ -2,33 +2,21 @@
 
 namespace Framework\Http;
 
-/**
- * Interface voor geüploade bestanden (vergelijkbaar met PSR-7)
- */
+// interface voor geüploade bestanden
 interface UploadedFileInterface
 {
-    /**
-     * Verplaats het bestand naar een nieuwe locatie
-     */
+    // bestand verplaatsen
     public function moveTo(string $targetPath): void;
 
-    /**
-     * Grootte van het bestand in bytes
-     */
+    // grootte van het bestand
     public function getSize(): ?int;
 
-    /**
-     * Upload error code (zoals in $_FILES)
-     */
+    // error code van de upload
     public function getError(): int;
 
-    /**
-     * Originele bestandsnaam van de client
-     */
+    // originele naam van het bestand 
     public function getClientFilename(): ?string;
 
-    /**
-     * MIME type van het bestand
-     */
+    // type van het bestand
     public function getClientMediaType(): ?string;
 }

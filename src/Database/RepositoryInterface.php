@@ -2,29 +2,15 @@
 
 namespace Framework\Database;
 
-/**
- * A service that allows access to a collection of domain objects.
- * @template T
- */
+// interface voor een repository (tussenlaag tussen database en applicatie)
 interface RepositoryInterface
 {
-    /**
-     * Get a single object by its primary key value.
-     * @param int $id Primary key value.
-     * @return T
-     * @throws NotFoundException if the object was not found.
-     */
+    // één object ophalen op basis van het id
     public function get(int $id): object;
 
-    /**
-     * Store a new or existing object in the repository.
-     * @param T $object
-     */
+    // object opslaan
     public function save(object $object): void;
 
-    /**
-     * Remove an object from the repository.
-     * @param T $object
-     */
+    // object verwijderen
     public function remove($object): void;
 }

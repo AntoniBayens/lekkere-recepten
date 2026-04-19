@@ -2,10 +2,9 @@
 
 namespace Framework\Http;
 
+// interface voor HTTP sessions (om gegevens op te slaan tussen verschillende pagina's)
 interface SessionInterface extends \ArrayAccess
 {
-    /**
-     * Destroy the session, its cookie and its contents.
-     */
+    // hele session verwijderen / uitloggen
     public function destroy(): void;
 }

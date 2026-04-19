@@ -8,6 +8,7 @@ use Framework\AccessControl\UserInterface;
 use Framework\AccessControl\UserProviderInterface;
 use Framework\Database\ConnectionInterface;
 
+// repository voor gebruikers
 class UserRepository implements UserProviderInterface
 {
     public function __construct(
@@ -15,6 +16,7 @@ class UserRepository implements UserProviderInterface
     ) {
     }
 
+    // gebruiker ophalen op basis van username
     public function get(string $username): UserInterface
     {
         $rows = $this->connection->query(
@@ -22,12 +24,17 @@ class UserRepository implements UserProviderInterface
             $username
         );
 
+        // niet gevonden dus een anonieme gebruiker teruggeven
         if (!$rows) {
             return new AnonymousUser();
         }
 
         $row = $rows[0];
-        $roles = array_filter(array_map('trim', explode(',', $row['roles'])));
+
+        // in de database staan de rollen als een komma-gescheiden string, deze omzetten naar een array
+        $roles = array_filter(
+            array_map('trim', explode(',', $row['roles']))
+        );
 
         return new User(
             (int) $row['id'],
@@ -37,8 +44,10 @@ class UserRepository implements UserProviderInterface
         );
     }
 
+    // nieuwe gebruiker aanmaken en opslaan in de database
     public function create(string $username, string $plainPassword, string $roles = 'ROLE_USER'): User
     {
+        // wachtwoord hashen voordat we het opslaan in de database
         $hash = password_hash($plainPassword, PASSWORD_DEFAULT);
 
         $this->connection->execute(

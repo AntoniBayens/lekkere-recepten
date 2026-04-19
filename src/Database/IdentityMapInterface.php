@@ -2,42 +2,21 @@
 
 namespace Framework\Database;
 
-/**
- * A data structure that stores unique objects based on their id.
- * @template T
- */
+// interface voor een identity map (opslaan van objecten op basis van id)
 interface IdentityMapInterface
 {
-    /**
-     * Checks whether an object with the given id exists in the identity map.
-     * @param int $id
-     * @return bool
-     */
+    // check of er al een object met dit id bestaat
     public function has(int $id): bool;
 
-    /**
-     * Checks whether the given object exists in the identity map.
-     * @param T $object
-     */
+    // check of een object al in de map zit
     public function contains($object): bool;
 
-    /**
-     * Get an object from the identity map by its id.
-     * @param int $id
-     * @return T
-     */
+    // object ophalen op basis van id
     public function get(int $id): object;
 
-    /**
-     * Add an object with a given id to the identity map.
-     * @param int $id
-     * @param T $object
-     */
+    // object toevoegen aan de map
     public function add(int $id, $object): void;
 
-    /**
-     * Remove an object from the identity map.
-     * @param T $object
-     */
+    // object verwijderen uit de map
     public function remove($object): void;
 }

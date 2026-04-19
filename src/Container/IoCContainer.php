@@ -9,13 +9,13 @@ use Throwable;
 
 class IoCContainer implements ContainerInterface
 {
-    // Hierin bewaar ik de service-definities
+    // definities van services die we kunnen maken
     private array $definitions = [];
 
-    // Hierin bewaar ik singleton-instanties die al zijn aangemaakt
+    // instances van services die al gemaakt zijn (voor singletons)
     private array $instances = [];
 
-    // Losse string-parameters, zoals template map of database pad
+    // string parameters die we kunnen gebruiken als argumenten bij het maken van services
     private array $parameters = [];
 
     public function registerService(
@@ -59,7 +59,7 @@ class IoCContainer implements ContainerInterface
             throw $e;
         } catch (Throwable $e) {
             throw new ContainerException(
-                "Failed to create service '{$id}': " . $e->getMessage(),
+                "Service '{$id}' kon niet worden gemaakt: " . $e->getMessage(),
                 0,
                 $e
             );
@@ -81,8 +81,8 @@ class IoCContainer implements ContainerInterface
         }
 
         if (interface_exists($id)) {
-            $guessedClass = $this->guessClassNameFromInterface($id);
-            return $guessedClass !== null && class_exists($guessedClass);
+            $class = $this->guessClassNameFromInterface($id);
+            return $class !== null && class_exists($class);
         }
 
         return false;
@@ -103,21 +103,21 @@ class IoCContainer implements ContainerInterface
         }
 
         if (interface_exists($id)) {
-            $guessedClass = $this->guessClassNameFromInterface($id);
+            $class = $this->guessClassNameFromInterface($id);
 
-            if ($guessedClass !== null && class_exists($guessedClass)) {
+            if ($class !== null && class_exists($class)) {
                 return [
-                    'class' => $guessedClass,
+                    'class' => $class,
                     'singleton' => true,
                     'arguments' => [],
                 ];
             }
         }
 
-        throw new NotFoundException("Service '{$id}' not found.");
+        throw new NotFoundException("Service '{$id}' bestaat niet.");
     }
 
-    // Als iets eindigt op Interface probeer ik dezelfde naam zonder Interface
+    // als een interface eindigt op "Interface", proberen we de class te vinden zonder dat deel
     private function guessClassNameFromInterface(string $id): ?string
     {
         if (str_ends_with($id, 'Interface')) {
@@ -129,49 +129,49 @@ class IoCContainer implements ContainerInterface
 
     private function create(string $className, array $configuredArguments = []): object
     {
-        $reflectionClass = new ReflectionClass($className);
+        $class = new ReflectionClass($className);
 
-        if (!$reflectionClass->isInstantiable()) {
-            throw new ContainerException("Class '{$className}' is not instantiable.");
+        if (!$class->isInstantiable()) {
+            throw new ContainerException("Class '{$className}' kan niet gemaakt worden.");
         }
 
-        $constructor = $reflectionClass->getConstructor();
+        $constructor = $class->getConstructor();
 
         if ($constructor === null) {
-            return $reflectionClass->newInstance();
+            return $class->newInstance();
         }
 
-        $arguments = [];
+        $args = [];
 
         foreach ($constructor->getParameters() as $parameter) {
-            $parameterName = $parameter->getName();
+            $name = $parameter->getName();
 
-            // Eerst kijk ik of een argument handmatig is geconfigureerd
-            if (array_key_exists($parameterName, $configuredArguments)) {
-                $arguments[] = $this->resolveValue($configuredArguments[$parameterName]);
+            // kijken of er een argument is opgegeven in de configuratie
+            if (array_key_exists($name, $configuredArguments)) {
+                $args[] = $this->resolveValue($configuredArguments[$name]);
                 continue;
             }
 
-            // Daarna probeer ik autowiring op basis van typehint
+            // proberen te resolven op type
             $type = $parameter->getType();
 
             if ($type instanceof ReflectionNamedType && !$type->isBuiltin()) {
-                $arguments[] = $this->get($type->getName());
+                $args[] = $this->get($type->getName());
                 continue;
             }
 
-            // Als er een defaultwaarde is, gebruik ik die
+            // kijken of er een default value is
             if ($parameter->isDefaultValueAvailable()) {
-                $arguments[] = $parameter->getDefaultValue();
+                $args[] = $parameter->getDefaultValue();
                 continue;
             }
 
             throw new ContainerException(
-                "Cannot resolve constructor parameter \${$parameterName} for class '{$className}'."
+                "Parameter \${$name} kon niet worden ingevuld voor class '{$className}'."
             );
         }
 
-        return $reflectionClass->newInstanceArgs($arguments);
+        return $class->newInstanceArgs($args);
     }
 
     private function resolveValue(mixed $value): mixed
@@ -180,7 +180,7 @@ class IoCContainer implements ContainerInterface
             return array_map(fn($item) => $this->resolveValue($item), $value);
         }
 
-        // Strings die met @ beginnen zie ik als verwijzing naar een service
+        // als de waarde begint met @, dan verwijst die naar een andere service
         if (is_string($value) && str_starts_with($value, '@')) {
             return $this->get(substr($value, 1));
         }

@@ -1,12 +1,33 @@
-# Lekkere Recepten
+Webtechnologi II
 
-Dit project is gemaakt voor de eindopdracht van Webtechnologie II.
+In deze opdracht heb ik een webapplicatie gemaakt waarin gebruikers recepten kunnen bekijken en toevoegen. De applicatie is gebaseerd op een eigen PHP framework zonder gebruik te maken van externe frameworks zoals Symfony of Laravel.
 
-De applicatie is een eenvoudige receptenwebsite die gebruikmaakt van een zelfgeschreven PHP-framework. Bezoekers kunnen recepten bekijken en gebruikers kunnen zich registreren, inloggen en nieuwe recepten toevoegen.
+Applicatie starten
 
-## Starten van de applicatie
+Gebruik in je terminal:
 
-Gebruik in de root van het project:
-
-```bash
 php -S localhost:8000 -t public
+
+En ga daarna in je browser naar:
+
+http://localhost:8000
+
+Account aanmaken
+
+Je kan zelf een account aanmaken via:
+
+http://localhost:8000/register
+
+Of via de "Registreren" knop op de website.
+
+Admin account
+
+Je kan ook inloggen met een bestaand admin account:
+Gebruiker: admin
+Wachtwoord: admin123
+
+Database 
+
+De applicatie maakt gebruik van een SQLite database:
+
+database/database.db

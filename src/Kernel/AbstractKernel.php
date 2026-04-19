@@ -13,7 +13,7 @@ abstract class AbstractKernel implements KernelInterface
     ) {
     }
 
-    protected function renderPage(string $template, array $data = [], string $title = 'Makkelijke Recepten'): ResponseInterface
+    protected function renderPage(string $template, array $data = [], string $title = 'Lekkere Recepten'): ResponseInterface
     {
         $content = $this->templateEngine->render($template, ...$data);
 

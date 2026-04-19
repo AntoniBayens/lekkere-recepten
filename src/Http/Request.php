@@ -5,6 +5,7 @@ namespace Framework\Http;
 use InvalidArgumentException;
 use Uri\Rfc3986\Uri;
 
+// class die een HTTP request voorstelt
 class Request implements RequestInterface
 {
     private function __construct(
@@ -14,26 +15,27 @@ class Request implements RequestInterface
         private array $cookieParams = [],
         private array $queryParams = [],
         private array $uploadedFiles = [],
-        private null|array $parsedBody = null,
+        private ?array $parsedBody = null,
         private array $headers = [],
         private array $attributes = []
     ) {
     }
 
+    // request maken op basis van de PHP superglobals
     public static function fromGlobals(): self
     {
         $headers = self::extractHeaders($_SERVER);
 
         return new self(
-            method: $_SERVER['REQUEST_METHOD'] ?? 'GET',
-            uri: self::createUriFromGlobals($_SERVER),
-            serverParams: $_SERVER,
-            cookieParams: $_COOKIE,
-            queryParams: $_GET,
-            uploadedFiles: $_FILES,
-            parsedBody: self::parseBody($_SERVER, $headers),
-            headers: $headers,
-            attributes: []
+            $_SERVER['REQUEST_METHOD'] ?? 'GET',
+            self::createUriFromGlobals($_SERVER),
+            $_SERVER,
+            $_COOKIE,
+            $_GET,
+            $_FILES,
+            self::parseBody($_SERVER, $headers),
+            $headers,
+            []
         );
     }
 
@@ -67,7 +69,7 @@ class Request implements RequestInterface
         return $this->uploadedFiles;
     }
 
-    public function getParsedBody(): null|array
+    public function getParsedBody(): ?array
     {
         return $this->parsedBody;
     }
@@ -82,18 +84,22 @@ class Request implements RequestInterface
         return $this->attributes[$name] ?? $default;
     }
 
+    // nieuw request teruggeven met extra attribuut
     public function withAttribute(string $name, mixed $value): static
     {
-        $new = clone $this;
-        $new->attributes[$name] = $value;
-        return $new;
+        $newRequest = clone $this;
+        $newRequest->attributes[$name] = $value;
+
+        return $newRequest;
     }
 
+    // nieuw request teruggeven zonder attribuut
     public function withoutAttribute(string $name): static
     {
-        $new = clone $this;
-        unset($new->attributes[$name]);
-        return $new;
+        $newRequest = clone $this;
+        unset($newRequest->attributes[$name]);
+
+        return $newRequest;
     }
 
     public function getHeaders(): array
@@ -117,36 +123,40 @@ class Request implements RequestInterface
         return $this->headers[$key];
     }
 
+    // nieuw request teruggeven met aangepaste header
     public function withHeader(string $name, string $value): static
     {
         self::assertValidHeaderName($name);
 
-        $new = clone $this;
-        $existingKey = $new->findHeaderKey($name);
+        $newRequest = clone $this;
+        $oldKey = $newRequest->findHeaderKey($name);
 
-        if ($existingKey !== null) {
-            unset($new->headers[$existingKey]);
+        if ($oldKey !== null) {
+            unset($newRequest->headers[$oldKey]);
         }
 
-        $new->headers[$name] = $value;
-        return $new;
+        $newRequest->headers[$name] = $value;
+
+        return $newRequest;
     }
 
+    // nieuw request teruggeven zonder header
     public function withoutHeader(string $name): static
     {
-        $new = clone $this;
-        $key = $new->findHeaderKey($name);
+        $newRequest = clone $this;
+        $key = $newRequest->findHeaderKey($name);
 
         if ($key !== null) {
-            unset($new->headers[$key]);
+            unset($newRequest->headers[$key]);
         }
 
-        return $new;
+        return $newRequest;
     }
 
+    // zoeken naar de echte key van een header
     private function findHeaderKey(string $name): ?string
     {
-        foreach ($this->headers as $headerName => $_value) {
+        foreach ($this->headers as $headerName => $value) {
             if (strcasecmp($headerName, $name) === 0) {
                 return $headerName;
             }
@@ -155,24 +165,31 @@ class Request implements RequestInterface
         return null;
     }
 
+    // uri maken op basis van de server data
     private static function createUriFromGlobals(array $server): Uri
     {
-        $scheme = (!empty($server['HTTPS']) && $server['HTTPS'] !== 'off') ? 'https' : 'http';
+        $scheme = 'http';
+
+        if (!empty($server['HTTPS']) && $server['HTTPS'] !== 'off') {
+            $scheme = 'https';
+        }
+
         $host = $server['HTTP_HOST'] ?? $server['SERVER_NAME'] ?? 'localhost';
         $requestUri = $server['REQUEST_URI'] ?? '/';
 
         return Uri::parse($scheme . '://' . $host . $requestUri);
     }
 
+    // headers uit $_SERVER halen
     private static function extractHeaders(array $server): array
     {
         $headers = [];
 
         foreach ($server as $key => $value) {
             if (str_starts_with($key, 'HTTP_')) {
-                $headerName = str_replace('_', '-', substr($key, 5));
-                $headerName = self::normalizeHeaderName($headerName);
-                $headers[$headerName] = (string) $value;
+                $name = str_replace('_', '-', substr($key, 5));
+                $name = self::normalizeHeaderName($name);
+                $headers[$name] = (string) $value;
             }
         }
 
@@ -191,7 +208,8 @@ class Request implements RequestInterface
         return $headers;
     }
 
-    private static function parseBody(array $server, array $headers): null|array
+    // body uitlezen
+    private static function parseBody(array $server, array $headers): ?array
     {
         $method = strtoupper($server['REQUEST_METHOD'] ?? 'GET');
 
@@ -203,26 +221,30 @@ class Request implements RequestInterface
 
         if (str_contains(strtolower($contentType), 'application/json')) {
             $input = file_get_contents('php://input');
-            $decoded = json_decode($input, true);
+            $data = json_decode($input, true);
 
-            return is_array($decoded) ? $decoded : null;
+            if (is_array($data)) {
+                return $data;
+            }
         }
 
         return null;
     }
 
+    // header naam netjes formatteren
     private static function normalizeHeaderName(string $name): string
     {
         $parts = explode('-', strtolower($name));
-        $parts = array_map(static fn(string $part) => ucfirst($part), $parts);
+        $parts = array_map(fn(string $part) => ucfirst($part), $parts);
 
         return implode('-', $parts);
     }
 
+    // simpele check op geldige header naam
     private static function assertValidHeaderName(string $name): void
     {
         if ($name === '') {
-            throw new InvalidArgumentException('Header name may not be empty.');
+            throw new InvalidArgumentException('Header naam mag niet leeg zijn.');
         }
     }
 }

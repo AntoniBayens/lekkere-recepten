@@ -1,20 +1,20 @@
 <div class="card">
     <h1><?= htmlspecialchars($title) ?></h1>
-    <p>Log in om recepten toe te voegen en je account te gebruiken.</p>
+    <p>Log in om recepten toe te voegen.</p>
 </div>
 
-<?php if (!empty($message)): ?>
+<?php if ($message): ?>
     <div class="message">
         <?= htmlspecialchars($message) ?>
     </div>
 <?php endif; ?>
 
 <form method="post" action="/login">
-    <label for="username">Gebruikersnaam</label>
-    <input type="text" id="username" name="username">
+    <label>Gebruikersnaam</label>
+    <input type="text" name="username">
 
-    <label for="password">Wachtwoord</label>
-    <input type="password" id="password" name="password">
+    <label>Wachtwoord</label>
+    <input type="password" name="password">
 
     <button type="submit">Inloggen</button>
 </form>

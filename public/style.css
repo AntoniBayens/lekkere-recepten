@@ -1,164 +1,157 @@
+/* algemene opmaak */
 * {
     box-sizing: border-box;
 }
 
 body {
     margin: 0;
-    font-family: Georgia, "Times New Roman", serif;
-    background: #f7f3eb;
-    color: #2f2a24;
-    line-height: 1.6;
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    color: #222;
 }
 
 .container {
+    width: 90%;
     max-width: 900px;
     margin: 0 auto;
-    padding: 32px 20px;
+    padding: 20px 0;
 }
 
+/* header */
 header {
-    background: #fffdf9;
-    border-bottom: 1px solid #e5ddd1;
+    background-color: #ffffff;
+    border-bottom: 1px solid #ccc;
     padding: 20px 0;
-    margin-bottom: 32px;
+    margin-bottom: 20px;
 }
 
 header .container {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 16px;
-    padding-top: 0;
-    padding-bottom: 0;
 }
 
 .site-title {
     margin: 0;
-    font-size: 2rem;
-    color: #496a4f;
+    font-size: 28px;
 }
 
+/* navigatie */
 nav a {
-    color: #496a4f;
+    margin-left: 15px;
     text-decoration: none;
-    margin-left: 16px;
-    font-weight: 600;
+    color: #cc0000;
 }
 
 nav a:hover {
-    color: #c96f4a;
+    text-decoration: underline;
 }
 
-main {
-    min-height: 70vh;
-}
-
+/* kaarten */
 .card {
-    background: #fffdf9;
-    border: 1px solid #e5ddd1;
-    border-radius: 16px;
-    padding: 24px;
-    margin-bottom: 24px;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+    background-color: #ffffff;
+    border: 1px solid #ccc;
+    padding: 20px;
+    margin-bottom: 20px;
 }
 
-h1, h2, h3 {
-    color: #496a4f;
-    margin-top: 0;
-}
-
-p {
+h1,
+h2,
+h3 {
     margin-top: 0;
 }
 
 a {
-    color: #c96f4a;
+    color: #cc0000;
 }
 
 a:hover {
-    color: #496a4f;
+    text-decoration: underline;
 }
 
-ul.recipe-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-ul.recipe-list li {
-    background: #fffdf9;
-    border: 1px solid #e5ddd1;
-    border-radius: 16px;
-    padding: 20px;
-    margin-bottom: 20px;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
-}
-
+/* formulieren */
 form {
-    background: #fffdf9;
-    border: 1px solid #e5ddd1;
-    border-radius: 16px;
-    padding: 24px;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+    background-color: #ffffff;
+    border: 1px solid #ccc;
+    padding: 20px;
+}
+
+/* speciale form voor delete knop */
+.delete-form {
+    display: inline;
+    background: none;
+    border: none;
+    padding: 0;
 }
 
 label {
-    display: inline-block;
+    display: block;
     margin-bottom: 8px;
-    font-weight: 600;
-    color: #496a4f;
+    font-weight: bold;
 }
 
 input[type="text"],
 input[type="password"],
+input[type="file"],
 textarea {
     width: 100%;
-    padding: 12px 14px;
-    border: 1px solid #d8ccbc;
-    border-radius: 10px;
-    background: #fff;
-    color: #2f2a24;
+    padding: 10px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
     font: inherit;
-    margin-bottom: 18px;
 }
 
 textarea {
-    min-height: 140px;
+    min-height: 120px;
     resize: vertical;
 }
 
+/* knoppen */
 button,
 .button-link {
     display: inline-block;
-    background: #496a4f;
-    color: #fffdf9;
-    border: none;
-    border-radius: 10px;
-    padding: 12px 18px;
-    font: inherit;
-    font-weight: 600;
+    padding: 10px 15px;
+    background-color: #cc0000;
+    color: white;
     text-decoration: none;
+    border: none;
     cursor: pointer;
 }
 
 button:hover,
 .button-link:hover {
-    background: #c96f4a;
-    color: #fffdf9;
+    background-color: #990000;
 }
 
+/* meldingen */
 .message {
-    background: #f3ede3;
-    border-left: 4px solid #c96f4a;
-    padding: 14px 16px;
-    border-radius: 10px;
-    margin-bottom: 20px;
+    background-color: #eeeeee;
+    border: 1px solid #ccc;
+    padding: 10px;
+    margin-bottom: 15px;
 }
 
+/* afbeeldingen */
+.card img {
+    display: block;
+    max-width: 300px;
+    height: auto;
+    margin-bottom: 15px;
+}
+
+/* knoppen bij recepten */
+.recipe-actions {
+    margin-top: 15px;
+}
+
+.recipe-actions .button-link {
+    margin-right: 10px;
+}
+
+/* footer */
 footer {
-    border-top: 1px solid #e5ddd1;
-    margin-top: 40px;
-    padding: 24px 0;
-    color: #6f665c;
-    font-size: 0.95rem;
+    border-top: 1px solid #ccc;
+    margin-top: 30px;
+    padding: 20px 0;
+    background-color: #ffffff;
 }

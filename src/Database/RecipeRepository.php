@@ -2,15 +2,11 @@
 
 namespace App\Database;
 
-use App\Model\Recipe;
 use Framework\Database\DataMapperInterface;
 use Framework\Database\IdentityMapInterface;
-use Framework\Database\NotFoundException;
 use Framework\Database\RepositoryInterface;
 
-/**
- * @implements RepositoryInterface<Recipe>
- */
+// repository voor recepten
 class RecipeRepository implements RepositoryInterface
 {
     public function __construct(
@@ -19,6 +15,7 @@ class RecipeRepository implements RepositoryInterface
     ) {
     }
 
+    // één recipe ophalen op basis van id
     public function get(int $id): object
     {
         if ($this->identityMap->has($id)) {
@@ -31,6 +28,7 @@ class RecipeRepository implements RepositoryInterface
         return $recipe;
     }
 
+    // recipe opslaan (nieuw of bestaand)
     public function save(object $object): void
     {
         if ($object->id === null) {
@@ -46,26 +44,28 @@ class RecipeRepository implements RepositoryInterface
         }
     }
 
+    // recipe verwijderen
     public function remove($object): void
     {
         $this->dataMapper->delete($object);
         $this->identityMap->remove($object);
     }
 
+    // alle recipes ophalen
     public function findAll(): array
     {
-    $recipes = $this->dataMapper->select(
-        'SELECT id, title, description FROM recipes ORDER BY id DESC'
-    );
+        $recipes = $this->dataMapper->select(
+            'SELECT id, title, description, image_path FROM recipes ORDER BY id DESC'
+        );
 
-    foreach ($recipes as &$recipe) {
-        if ($this->identityMap->has($recipe->id)) {
-            $recipe = $this->identityMap->get($recipe->id);
-        } else {
-            $this->identityMap->add($recipe->id, $recipe);
+        foreach ($recipes as &$recipe) {
+            if ($this->identityMap->has($recipe->id)) {
+                $recipe = $this->identityMap->get($recipe->id);
+            } else {
+                $this->identityMap->add($recipe->id, $recipe);
+            }
         }
-    }
 
-    return $recipes;
+        return $recipes;
     }
 }
