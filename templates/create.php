@@ -17,7 +17,7 @@
     <textarea name="description"></textarea>
 
     <label>Afbeelding</label>
-    <input type="file" name="image" accept="image/*">
+    <input type="file" name="image">
 
     <button type="submit">Opslaan</button>
 </form>

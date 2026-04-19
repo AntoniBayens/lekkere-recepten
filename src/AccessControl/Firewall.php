@@ -9,30 +9,24 @@ class Firewall implements FirewallInterface
 {
     public function accepts(RequestInterface $request, UserInterface $user): bool
     {
-        // url ophalen
         $url = $request->getUri()->getPath();
+        $roles = $user->getRoles();
 
-        // anonieme gebruikers mogen geen recepten aanmaken
-        if (str_starts_with($url, '/create') && $user->isAnonymous()) {
-            return false;
+        // alleen ingelogde users (user of admin)
+        if (str_starts_with($url, '/create')) {
+            return !$user->isAnonymous();
         }
 
-        // anonieme gebruikers mogen niet bewerken
-        if (str_starts_with($url, '/edit') && $user->isAnonymous()) {
-            return false;
+        // alleen admin
+        if (str_starts_with($url, '/edit') || str_starts_with($url, '/delete')) {
+            return in_array('ROLE_ADMIN', $roles, true);
         }
 
-        // anonieme gebruikers mogen niet verwijderen
-        if (str_starts_with($url, '/delete') && $user->isAnonymous()) {
-            return false;
+        // alleen ingelogde gebruikers mogen logout
+        if (str_starts_with($url, '/logout')) {
+            return !$user->isAnonymous();
         }
 
-        // anonieme gebruikers kunnen niet uitloggen
-        if (str_starts_with($url, '/logout') && $user->isAnonymous()) {
-            return false;
-        }
-
-        // alle andere dingen mogen wel
         return true;
     }
 }

@@ -1,13 +1,13 @@
 {
     "name": "antoni/lekkere-recepten",
-    "description": "Recepten site waar mensen makkelijke recepten kunnen opzoeken, toevoegen en bewerken.",
+    "description": "Recepten site waar mensen lekkere recepten kunnen opzoeken, toevoegen en bewerken.",
     "license": "MIT",
     "autoload": {
-    "psr-4": {
-        "Framework\\": "src/",
-        "App\\": "src/"
-    }
-},
+        "psr-4": {
+            "Framework\\": "src/",
+            "App\\": "src/"
+        }
+    },
     "authors": [
         {
             "name": "AntoniBayens",
@@ -15,6 +15,7 @@
         }
     ],
     "require": {
+        "php": ">=8.1",
         "psr/container": "^2.0"
     }
 }

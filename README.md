@@ -10,6 +10,10 @@ De applicatie maakt gebruik van:
 - template engine
 - uploaden van afbeeldingen
 
+## Vereisten
+- PHP 8.1 of hoger
+- Composer
+
 ## Applicatie starten
 
 Start de applicatie met:
@@ -27,8 +31,11 @@ http://localhost:8000
 - wachtwoord: admin123
 
 ### Gewone gebruiker
+- gebruikersnaam: user
+- wachtwoord: user123
+
 Je kunt zelf een account aanmaken via:
-/register
+http://localhost:8000/register
 
 ## Rollen en rechten
 
@@ -43,10 +50,10 @@ Je kunt zelf een account aanmaken via:
 
 ### Admin
 - kan alles:
-  - recepten bekijken
-  - recepten toevoegen
-  - recepten bewerken
-  - recepten verwijderen
+- recepten bekijken
+- recepten toevoegen
+- recepten bewerken
+- recepten verwijderen
 
 ---
 
@@ -88,8 +95,8 @@ public/uploads/
 
 Het framework is opgebouwd uit:
 
-- Kernel doet afhandeling van requests
+- Kernel zorgt voor de afhandeling van requests
 - Routing koppelt URL's aan controllers
 - Middleware regelt authenticatie en firewall
 - Templating zorgt voor renderen van templates
-- Database doet data mappers en repositories
+- Database bevat data mappers en repositories

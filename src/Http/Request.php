@@ -5,7 +5,6 @@ namespace Framework\Http;
 use InvalidArgumentException;
 use Uri\Rfc3986\Uri;
 
-// class die een HTTP request voorstelt
 class Request implements RequestInterface
 {
     private function __construct(
@@ -21,7 +20,6 @@ class Request implements RequestInterface
     ) {
     }
 
-    // request maken op basis van de PHP superglobals
     public static function fromGlobals(): self
     {
         $headers = self::extractHeaders($_SERVER);
@@ -32,7 +30,7 @@ class Request implements RequestInterface
             $_SERVER,
             $_COOKIE,
             $_GET,
-            $_FILES,
+            self::normalizeUploadedFiles($_FILES),
             self::parseBody($_SERVER, $headers),
             $headers,
             []
@@ -84,7 +82,6 @@ class Request implements RequestInterface
         return $this->attributes[$name] ?? $default;
     }
 
-    // nieuw request teruggeven met extra attribuut
     public function withAttribute(string $name, mixed $value): static
     {
         $newRequest = clone $this;
@@ -93,7 +90,6 @@ class Request implements RequestInterface
         return $newRequest;
     }
 
-    // nieuw request teruggeven zonder attribuut
     public function withoutAttribute(string $name): static
     {
         $newRequest = clone $this;
@@ -123,7 +119,6 @@ class Request implements RequestInterface
         return $this->headers[$key];
     }
 
-    // nieuw request teruggeven met aangepaste header
     public function withHeader(string $name, string $value): static
     {
         self::assertValidHeaderName($name);
@@ -140,7 +135,6 @@ class Request implements RequestInterface
         return $newRequest;
     }
 
-    // nieuw request teruggeven zonder header
     public function withoutHeader(string $name): static
     {
         $newRequest = clone $this;
@@ -153,7 +147,6 @@ class Request implements RequestInterface
         return $newRequest;
     }
 
-    // zoeken naar de echte key van een header
     private function findHeaderKey(string $name): ?string
     {
         foreach ($this->headers as $headerName => $value) {
@@ -165,7 +158,6 @@ class Request implements RequestInterface
         return null;
     }
 
-    // uri maken op basis van de server data
     private static function createUriFromGlobals(array $server): Uri
     {
         $scheme = 'http';
@@ -180,7 +172,6 @@ class Request implements RequestInterface
         return Uri::parse($scheme . '://' . $host . $requestUri);
     }
 
-    // headers uit $_SERVER halen
     private static function extractHeaders(array $server): array
     {
         $headers = [];
@@ -208,43 +199,57 @@ class Request implements RequestInterface
         return $headers;
     }
 
-    // body uitlezen
     private static function parseBody(array $server, array $headers): ?array
     {
+        $contentType = strtolower($headers['Content-Type'] ?? '');
+
+        if (str_contains($contentType, 'application/json')) {
+            $input = file_get_contents('php://input');
+            $data = json_decode($input, true);
+
+            return is_array($data) ? $data : null;
+        }
+
         $method = strtoupper($server['REQUEST_METHOD'] ?? 'GET');
 
         if ($method === 'POST') {
             return $_POST;
         }
 
-        $contentType = $headers['Content-Type'] ?? '';
-
-        if (str_contains(strtolower($contentType), 'application/json')) {
-            $input = file_get_contents('php://input');
-            $data = json_decode($input, true);
-
-            if (is_array($data)) {
-                return $data;
-            }
-        }
-
         return null;
     }
 
-    // header naam netjes formatteren
     private static function normalizeHeaderName(string $name): string
     {
-        $parts = explode('-', strtolower($name));
-        $parts = array_map(fn(string $part) => ucfirst($part), $parts);
-
-        return implode('-', $parts);
+        return ucwords(strtolower($name), '-');
     }
 
-    // simpele check op geldige header naam
     private static function assertValidHeaderName(string $name): void
     {
         if ($name === '') {
             throw new InvalidArgumentException('Header naam mag niet leeg zijn.');
         }
+    }
+
+    private static function normalizeUploadedFiles(array $files): array
+    {
+        $normalized = [];
+
+        foreach ($files as $key => $file) {
+            if (
+                isset($file['tmp_name'], $file['size'], $file['error'], $file['name'], $file['type'])
+                && !is_array($file['tmp_name'])
+            ) {
+                $normalized[$key] = new UploadedFile(
+                    $file['tmp_name'],
+                    $file['size'] !== null ? (int) $file['size'] : null,
+                    (int) $file['error'],
+                    $file['name'] !== '' ? (string) $file['name'] : null,
+                    $file['type'] !== '' ? (string) $file['type'] : null
+                );
+            }
+        }
+
+        return $normalized;
     }
 }

@@ -10,7 +10,7 @@ use Framework\Http\ResponseInterface;
 use Framework\Kernel\AbstractKernel;
 use Framework\Templating\TemplateEngineInterface;
 
-// controller voor het verwijderen van een recept
+// kernel voor recept verwijderen
 class DeleteRecipeKernel extends AbstractKernel
 {
     public function __construct(
@@ -23,7 +23,7 @@ class DeleteRecipeKernel extends AbstractKernel
 
     public function handle(RequestInterface $request): ResponseInterface
     {
-        // gebruiker ophalen en checken of hij mag verwijderen
+        // checken of gebruiker mag verwijderen
         $user = $request->getAttribute('user');
         $this->authorization->denyUnlessGranted($user, 'RECIPE_DELETE');
 
@@ -34,7 +34,7 @@ class DeleteRecipeKernel extends AbstractKernel
         $recipe = $this->recipeRepository->get($id);
         $this->recipeRepository->remove($recipe);
 
-        // na verwijderen terugsturen naar receptenpagina
+        // terug gaan naar overzicht
         return (new Response())
             ->withStatusCode(302)
             ->withHeader('Location', '/recipe');

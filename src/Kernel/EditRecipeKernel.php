@@ -9,7 +9,7 @@ use Framework\Http\ResponseInterface;
 use Framework\Kernel\AbstractKernel;
 use Framework\Templating\TemplateEngineInterface;
 
-// controller voor het bewerken van een recept
+// kernel voor recept bewerken
 class EditRecipeKernel extends AbstractKernel
 {
     public function __construct(
@@ -22,14 +22,14 @@ class EditRecipeKernel extends AbstractKernel
 
     public function handle(RequestInterface $request): ResponseInterface
     {
-        // gebruiker ophalen en controleren of hij mag bewerken
+        // check of gebruiker dit mag
         $user = $request->getAttribute('user');
         $this->authorization->denyUnlessGranted($user, 'RECIPE_EDIT');
 
-        // id uit de URL halen
+        // id ophalen
         $id = (int) $request->getAttribute('id');
 
-        // bestaand recept ophalen
+        // recept ophalen
         $recipe = $this->recipeRepository->get($id);
 
         $message = '';
@@ -41,7 +41,6 @@ class EditRecipeKernel extends AbstractKernel
             $title = trim($post['title'] ?? '');
             $description = trim($post['description'] ?? '');
 
-            // checken of alles is ingevuld
             if ($title !== '' && $description !== '') {
                 $recipe->title = $title;
                 $recipe->description = $description;
@@ -49,11 +48,10 @@ class EditRecipeKernel extends AbstractKernel
                 $this->recipeRepository->save($recipe);
                 $message = 'Recept aangepast.';
             } else {
-                $message = 'Vul zowel een titel als een beschrijving in.';
+                $message = 'Vul titel en beschrijving in.';
             }
         }
 
-        // pagina renderen
         return $this->renderPage(
             'edit.php',
             [

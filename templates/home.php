@@ -18,7 +18,9 @@
 
     <?php if ($user && !$user->isAnonymous()): ?>
         <p>Ingelogd als <strong><?= htmlspecialchars($user->getUsername()) ?></strong></p>
-        <p><a class="button-link" href="/logout">Uitloggen</a></p>
+        <form method="post" action="/logout" class="delete-form">
+            <button type="submit">Uitloggen</button>
+        </form>
     <?php else: ?>
         <p>Je bent niet ingelogd.</p>
         <p>

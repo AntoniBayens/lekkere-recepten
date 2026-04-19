@@ -2,18 +2,18 @@
 
 namespace Framework\Database;
 
-// simpele identity map om objecten bij te houden op basis van id
+// identity map voor het bijhouden van objecten die al in de database zijn geladen
 class IdentityMap implements IdentityMapInterface
 {
     private array $data = [];
 
-    // check of een object met dit id al bestaat
+    // check of een object met een bepaald id al in de map zit
     public function has(int $id): bool
     {
         return isset($this->data[$id]);
     }
 
-    // check of een object al in de map zit
+    // check of een object al in de map zit (op basis van referentie)
     public function contains($object): bool
     {
         return in_array($object, $this->data, true);

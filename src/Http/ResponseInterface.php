@@ -2,18 +2,18 @@
 
 namespace Framework\Http;
 
-// interface voor HTTP responses (wat teruggestuurd wordt naar de browser)
+// interface voor een HTTP response
 interface ResponseInterface extends MessageInterface
 {
-    // HTTP status code ophalen (zoals 200, 404, etc.)
+    // status code (bijv 200, 404)
     public function getStatusCode(): int;
-
-    // HTTP versie ophalen (zoals 1.0, 1.1, etc.)
     public function withStatusCode(int $code): static;
 
-    // body ophalen
-    public function getBody(): string;
+    // http versie
+    public function getProtocolVersion(): string;
+    public function withProtocolVersion(string $version): static;
 
-    // nieuwe response met body
+    // inhoud van de response
+    public function getBody(): string;
     public function withBody(string $body): static;
 }

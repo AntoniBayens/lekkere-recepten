@@ -35,10 +35,13 @@ class RecipeDataMapper implements DataMapperInterface
     {
         $rows = $this->connection->query($query, ...$params);
 
-        return array_map(
-            fn(array $row) => $this->mapRowToRecipe($row),
-            $rows
-        );
+        $recipes = [];
+
+        foreach ($rows as $row) {
+            $recipes[] = $this->mapRowToRecipe($row);
+        }
+
+        return $recipes;
     }
 
     // nieuw recipe opslaan in de database

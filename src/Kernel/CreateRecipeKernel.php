@@ -7,10 +7,11 @@ use App\Model\Recipe;
 use Framework\AccessControl\AuthorizationInterface;
 use Framework\Http\RequestInterface;
 use Framework\Http\ResponseInterface;
+use Framework\Http\UploadedFileInterface;
 use Framework\Kernel\AbstractKernel;
 use Framework\Templating\TemplateEngineInterface;
 
-// controller voor de pagina waar nieuwe recepten kunnen worden toegevoegd
+// kernel voor recepten toevoegen
 class CreateRecipeKernel extends AbstractKernel
 {
     public function __construct(
@@ -23,41 +24,45 @@ class CreateRecipeKernel extends AbstractKernel
 
     public function handle(RequestInterface $request): ResponseInterface
     {
-        // gebruiker ophalen
+        // checken of de gebruiker het mag
         $user = $request->getAttribute('user');
-
-        // check of gebruiker rechten heeft
         $this->authorization->denyUnlessGranted($user, 'RECIPE_CREATE');
 
         $message = '';
 
-        // formulier verwerken
+        // het formulier verwerken
         if ($request->getMethod() === 'POST') {
             $post = $request->getParsedBody() ?? [];
 
             $title = trim($post['title'] ?? '');
             $description = trim($post['description'] ?? '');
 
-            $image = $_FILES['image'] ?? null;
+            $uploadedFiles = $request->getUploadedFiles();
+            $image = $uploadedFiles['image'] ?? null;
 
-            // controleren of alles is ingevuld
-            if ($title !== '' && $description !== '' && $image && $image['error'] === 0) {
-                $extension = pathinfo($image['name'], PATHINFO_EXTENSION);
-                $fileName = uniqid('recipe_', true) . '.' . $extension;
+            if (
+                $title !== ''
+                && $description !== ''
+                && $image instanceof UploadedFileInterface
+                && $image->getError() === UPLOAD_ERR_OK
+            ) {
+                $originalName = $image->getClientFilename() ?? 'upload';
+                $extension = pathinfo($originalName, PATHINFO_EXTENSION);
+                $fileName = uniqid('recipe_', true) . ($extension ? '.' . $extension : '');
 
-                $uploadDir = __DIR__ . '/../../public/uploads/';
-                $targetPath = $uploadDir . $fileName;
+                $uploadDir = __DIR__ . '/../../public/uploads';
+                $targetPath = $uploadDir . '/' . $fileName;
 
-                if (!is_dir($uploadDir)) {
-                    mkdir($uploadDir, 0777, true);
-                }
+                try {
+                    // afbeelding opslaan
+                    $image->moveTo($targetPath);
 
-                if (move_uploaded_file($image['tmp_name'], $targetPath)) {
+                    // recept opslaan
                     $recipe = new Recipe(null, $title, $description, $fileName);
                     $this->recipeRepository->save($recipe);
 
                     $message = 'Recept succesvol opgeslagen.';
-                } else {
+                } catch (\RuntimeException|\InvalidArgumentException) {
                     $message = 'Afbeelding uploaden is mislukt.';
                 }
             } else {
@@ -65,7 +70,6 @@ class CreateRecipeKernel extends AbstractKernel
             }
         }
 
-        // pagina renderen
         return $this->renderPage(
             'create.php',
             [

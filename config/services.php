@@ -24,7 +24,6 @@ use Framework\AccessControl\UserProviderInterface;
 use Framework\Container\IoCContainer;
 use Framework\Database\ConnectionInterface;
 use Framework\Database\DataMapperInterface;
-use Framework\Database\IdentityMap;
 use Framework\Database\IdentityMapInterface;
 use Framework\Database\SqliteConnection;
 use Framework\Http\Session;
@@ -39,11 +38,9 @@ use Framework\Templating\TemplateEngineInterface;
 
 $container = new IoCContainer();
 
-// templates en database locatie
 $container->registerString('template_dir', __DIR__ . '/../templates');
 $container->registerString('db_file', __DIR__ . '/../database/database.db');
 
-// template engine en database connectie
 $container->registerService(
     TemplateEngineInterface::class,
     TemplateEngine::class,
@@ -60,10 +57,6 @@ $container->registerService(
 
 $container->registerService(SessionInterface::class, Session::class, true);
 
-// database services
-$container->registerService(IdentityMap::class);
-$container->registerService(RecipeDataMapper::class);
-
 $container->registerService(
     DataMapperInterface::class,
     RecipeDataMapper::class,
@@ -72,7 +65,7 @@ $container->registerService(
 
 $container->registerService(
     IdentityMapInterface::class,
-    IdentityMap::class,
+    \Framework\Database\IdentityMap::class,
     true
 );
 
@@ -85,7 +78,6 @@ $container->registerService(
     true
 );
 
-// login en rechten
 $container->registerService(
     AuthenticationInterface::class,
     Authentication::class,
@@ -108,11 +100,9 @@ $container->registerService(
     true
 );
 
-// middleware
 $container->registerService(AuthenticationMiddleware::class);
 $container->registerService(FirewallMiddleware::class);
 
-// kernels / controllers
 $container->registerService(HomeKernel::class);
 $container->registerService(RecipeKernel::class);
 $container->registerService(CreateRecipeKernel::class);
@@ -122,7 +112,6 @@ $container->registerService(LoginKernel::class);
 $container->registerService(LogoutKernel::class);
 $container->registerService(RegisterKernel::class);
 
-// router met alle routes
 $container->registerService(
     RouterInterface::class,
     Router::class,
@@ -175,7 +164,7 @@ $container->registerService(
                 'handler' => fn($req) => $container->get(LoginKernel::class)->handle($req),
             ],
             [
-                'method' => 'GET',
+                'method' => 'POST',
                 'pattern' => '#^/logout$#',
                 'handler' => fn($req) => $container->get(LogoutKernel::class)->handle($req),
             ],
@@ -193,7 +182,6 @@ $container->registerService(
     ]
 );
 
-// hoofd kernel
 $container->registerService(
     KernelInterface::class,
     AppKernel::class,

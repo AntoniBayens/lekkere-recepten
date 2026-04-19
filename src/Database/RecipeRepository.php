@@ -58,14 +58,17 @@ class RecipeRepository implements RepositoryInterface
             'SELECT id, title, description, image_path FROM recipes ORDER BY id DESC'
         );
 
-        foreach ($recipes as &$recipe) {
+        $result = [];
+
+        foreach ($recipes as $recipe) {
             if ($this->identityMap->has($recipe->id)) {
-                $recipe = $this->identityMap->get($recipe->id);
+                $result[] = $this->identityMap->get($recipe->id);
             } else {
                 $this->identityMap->add($recipe->id, $recipe);
-            }
+                $result[] = $recipe;
         }
-
-        return $recipes;
     }
+
+    return $result;
+}
 }
