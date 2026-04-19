@@ -1,33 +1,95 @@
-Webtechnologi II
+# Webtechnologie II
 
-In deze opdracht heb ik een webapplicatie gemaakt waarin gebruikers recepten kunnen bekijken en toevoegen. De applicatie is gebaseerd op een eigen PHP framework zonder gebruik te maken van externe frameworks zoals Symfony of Laravel.
+In deze opdracht heb ik een receptenwebsite gebouwd met een eigen PHP-framework.
 
-Applicatie starten
+De applicatie maakt gebruik van:
+- eigen routing
+- middleware
+- authenticatie en autorisatie
+- SQLite database
+- template engine
+- uploaden van afbeeldingen
 
-Gebruik in je terminal:
+## Applicatie starten
+
+Start de applicatie met:
 
 php -S localhost:8000 -t public
 
-En ga daarna in je browser naar:
+Ga daarna naar:
 
 http://localhost:8000
 
-Account aanmaken
+## Accounts
 
-Je kan zelf een account aanmaken via:
+### Admin
+- gebruikersnaam: admin
+- wachtwoord: admin123
 
-http://localhost:8000/register
+### Gewone gebruiker
+Je kunt zelf een account aanmaken via:
+/register
 
-Of via de "Registreren" knop op de website.
+## Rollen en rechten
 
-Admin account
+### Anonieme gebruiker
+- kan recepten bekijken
+- kan niet inloggen / aanmaken / bewerken / verwijderen
 
-Je kan ook inloggen met een bestaand admin account:
-Gebruiker: admin
-Wachtwoord: admin123
+### Ingelogde gebruiker
+- kan recepten bekijken
+- kan recepten toevoegen
+- kan niet bewerken of verwijderen
 
-Database 
+### Admin
+- kan alles:
+  - recepten bekijken
+  - recepten toevoegen
+  - recepten bewerken
+  - recepten verwijderen
 
-De applicatie maakt gebruik van een SQLite database:
+---
 
+## Functionaliteit
+
+De applicatie bevat:
+
+- Homepagina
+- Receptenoverzicht
+- Recept aanmaken (met afbeelding upload)
+- Inloggen / registreren / uitloggen
+- Recept bewerken (admin)
+- Recept verwijderen (admin)
+- 403 (toegang geweigerd)
+- 404 (pagina niet gevonden)
+
+---
+
+## Database
+
+De applicatie gebruikt SQLite.
+
+Databasebestand:
 database/database.db
+
+Tabel `recipes` bevat:
+- id
+- title
+- description
+- image_path
+
+## Uploads
+
+Afbeeldingen worden opgeslagen in:
+
+public/uploads/
+
+## Framework structuur
+
+Het framework is opgebouwd uit:
+
+- Kernel doet afhandeling van requests
+- Routing koppelt URL's aan controllers
+- Middleware regelt authenticatie en firewall
+- Templating zorgt voor renderen van templates
+- Database doet data mappers en repositories
