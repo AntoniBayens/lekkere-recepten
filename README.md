@@ -100,3 +100,7 @@ Het framework is opgebouwd uit:
 - Middleware regelt authenticatie en firewall
 - Templating zorgt voor renderen van templates
 - Database bevat data mappers en repositories
+
+## Opmerking
+
+Voor deze opdracht is gekozen voor een recepten site in plaats van de boeken/reviews site. De technische werking en architectuur zijn op dezelfde manier toegepast.
